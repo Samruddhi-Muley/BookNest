@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Recommender System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(120deg, #fbfefd 0%, #dbeafe 100%);
+            color: #21243d;
+            font-family: 'Nunito', 'Montserrat', Arial, sans-serif;
+        }
+        .navbar {
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(40,40,80,0.06);
+        }
+        .navbar-brand {
+            color: #2e5f87 !important;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+        .nav-link {
+            color: #6d8299 !important;
+            font-size: 1.07rem;
+            transition: color 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #fd6b2c !important;
+        }
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            color: #2e5f87;
+        }
+        .form-control {
+            border-radius: 12px;
+            box-shadow: 0 1px 8px rgba(90,125,213,0.06);
+            border: 1.5px solid #c9e6fa !important;
+            font-size: 1.12rem;
+        }
+        .form-control:focus {
+            border: 1.7px solid #fd6b2c !important;
+            box-shadow: 0 1px 8px #fd6b2c33;
+        }
+        .btn-warning {
+            background: linear-gradient(89deg, #fd6b2c 0%, #ffbe5b 100%);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px #fd6b2c18;
+        }
+        .btn-warning:hover {
+            background: linear-gradient(89deg, #ffbe5b 0%, #fd6b2c 100%);
+            color: #fff;
+            box-shadow: 0 4px 22px #fd6b2c15;
+        }
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(90,125,213,0.10), 0 1.5px 7px rgba(40,40,60,0.03);
+            border: none;
+            transition: transform 0.16s, box-shadow 0.16s;
+        }
+        .card:hover {
+            transform: translateY(-9px) scale(1.025);
+            box-shadow: 0 12px 32px rgba(60,80,180,0.20), 0 1.5px 11px rgba(40,40,80,0.05);
+        }
+        img.card-img-top {
+            height: 240px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+        .card-title {
+            color: #2e5f87;
+            font-weight: bold;
+        }
+        .card-text {
+            color: #577399;
+            font-size: 1.02rem;
+        }
+        .search-illustration {
+            width: 100px;
+            margin: 0 auto 18px;
+            display: block;
+            opacity: 0.14;
+        }
+        @media (max-width: 767px) {
+            .search-illustration { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top py-2">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">📚 BookNest</a>
+        <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Home</a></li>
+    <li class="nav-item"><a class="nav-link {% if request.path == '/recommend' %}active{% endif %}" href="/recommend">Recommend</a></li>
+    <li class="nav-item"><a class="nav-link {% if request.path == '/contact' %}active{% endif %}" href="/contact">Contact</a></li>
+
+    {% if session.get('user_id') %}
+        <li class="nav-item"><a class="nav-link {% if request.path == '/bookshelf' %}active{% endif %}" href="/bookshelf">Bookshelf</a></li>
+        <li class="nav-item">
+            <span class="nav-link">Welcome, {{ session.get('username') }}!</span>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+    {% else %}
+        <li class="nav-item"><a class="nav-link {% if request.path == '/login' %}active{% endif %}" href="/login">Login</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/register' %}active{% endif %}" href="/register">Register</a></li>
+    {% endif %}
+</ul>
+
+
+      {% if session.get('user_id') %}
+        <!-- User is logged in -->
+        <li class="nav-item">
+          <span class="nav-link">Welcome, {{ session.get('username') }}!</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/logout">Logout</a>
+        </li>
+      {% else %}
+        <!-- User is NOT logged in -->
+        <li class="nav-item">
+          <a class="nav-link" href="/login">Login</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/register">Register</a>
+        </li>
+      {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<!--<img class="search-illustration" src="https://cdn.pixabay.com/photo/2013/07/12/17/36/glasses-152135_1280.png" alt="Glasses illustration">-->
+<div style="font-size:72px; opacity:0.6; text-align:center; margin-bottom:10px;">🕶️</div>
+
+<div class="container mt-5 mb-5">
+    <h1 class="mb-4">📖 Recommend Books</h1>
+    <form action="/recommend_books" method="post" class="mb-5">
+        <input name="user_input" type="text" class="form-control mb-3" placeholder="Enter a book name (e.g. 'Harry Potter') ...">
+        <button type="submit" class="btn btn-warning btn-lg">🔍 Get Recommendations</button>
+    </form>
+    {% if data %}
+    <div class="row">
+        {% for i in data %}
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
+            <div class="card h-100 p-2">
+                <img src="{{i[2] or 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=cover&w=400&q=80'}}" class="card-img-top" alt="Book Cover">
+                <div class="card-body">
+                    <h5 class="card-title">{{i[0]}}</h5>
+                    <p class="card-text">by {{i[1]}}</p>
+
+                    {% if session.get('user_id') %}
+            <form action="{{ url_for('add_favorite') }}" method="POST" style="margin-top: 10px;">
+                <input type="hidden" name="book_title" value="{{ i[0] }}">
+                <input type="hidden" name="book_author" value="{{ i[1] }}">
+                <input type="hidden" name="book_image" value="{{ i[2] }}">
+                <button type="submit" class="btn btn-sm btn-outline-warning">⭐ Add to Bookshelf</button>
+            </form>
+            {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
